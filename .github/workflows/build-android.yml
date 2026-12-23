@@ -147,8 +147,8 @@ jobs:
             safe_name="$(printf '%s' "$relative" | tr '/' '-')"
             cp "$APK" "$RUNNER_TEMP/apk-output/$safe_name"
             count=$((count + 1))
-          done < <(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/debug/*.apk' -print0)
-
+          done < <(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/debug/*' -name '*.apk' -print0)
+        
           if [[ "$count" -eq 0 ]]; then
             echo "::error::Build completed but no debug APK was found."
             exit 1
