@@ -135,14 +135,15 @@ jobs:
           cd "$PROJECT_DIR"
           ./gradlew assembleDebug --stacktrace
 
-            - name: Collect APK files
+      - name: Collect APK files
         shell: bash
         run: |
           set -euo pipefail
-
           mkdir -p "$RUNNER_TEMP/apk-output"
-          SEARCH_ROOT="$RUNNER_TEMP/android-project"
-          echo "Searching for APK files under: $SEARCH_ROOT"
+
+          SEARCH_ROOT="$PROJECT_DIR"
+
+          echo "Searching for APK files:"
           find "$SEARCH_ROOT" -type f -name '*.apk' -print
 
           mapfile -d '' APK_FILES < <(
@@ -150,8 +151,7 @@ jobs:
           )
 
           if [ "${#APK_FILES[@]}" -eq 0 ]; then
-            echo "::error::No APK found. Listing build output directories:"
-            find "$SEARCH_ROOT" -type d -path '*/build/outputs/*' -print
+            echo "::error::No APK found"
             exit 1
           fi
 
@@ -161,6 +161,7 @@ jobs:
 
           echo "Collected ${#APK_FILES[@]} APK file(s)"
           ls -lh "$RUNNER_TEMP/apk-output"
+
       
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
